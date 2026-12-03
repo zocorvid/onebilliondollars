@@ -1,0 +1,79 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signin</title>
+</head>
+<body>
+    <input type="email" id="email">
+    <input type="password" id="password">
+    <button id="login">Login</button>
+    <p id="message"></p>
+    <!-- Connects to Firebase -->
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<!-- Accesses the database -->
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/
+10.12.5/firebase-auth-compat.js"></script>
+<script>
+const firebaseConfig = {
+    apiKey: "AIzaSyB8jOyJzd_tnj0NaHncNL-boVqm2CznPuY",
+    authDomain: "studentdatabase2-9702e.firebaseapp.com",
+    projectId: "studentdatabase2-9702e",
+    storageBucket: "studentdatabase2-9702e.firebasestorage.app",
+    messagingSenderId: "56303568405",
+    appId: "1:56303568405:web:4b49fc5566a42b622a701c"
+};
+
+// Connect to Firebase
+firebase.initializeApp(firebaseConfig);
+
+// Connect to Authentication and Firestore
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+// Get HTML elements
+const email = document.getElementById("email");
+const password = document.getElementById("password");
+const login = document.getElementById("login");
+const message = document.getElementById("message");
+
+login.addEventListener("click", async function() {
+
+    try {
+
+        const cred = await auth.signInWithEmailAndPassword(
+            email.value.trim(),
+            password.value
+        );
+
+        const uid = cred.user.uid;
+
+        const userDoc = await db.collection("users")
+                                .doc(uid)
+                                .get();
+
+        const role = userDoc.data().role;
+
+        if (role === "faculty") {
+
+            window.location.href = "faculty.html";
+
+        } else {
+
+            window.location.href = "student.html";
+
+        }
+
+    } catch (error) {
+
+        console.error(error);
+        message.textContent =
+            "Login failed. Check your details.";
+
+    }
+
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database</title>
+<body>
+    <h1>My Student Database</h1>
+    <form></form>
+    <label for="name">Student name:</label>
+    <input type="text" id="name" name="name">
+
+    <label for="grade">Grade:</label>
+    <input type="text" id="grade" name="grade">
+
+    <button type="button" id="push">Push Data</button>
+    <button type="button" id="get">Get Data</button>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+    <script>
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyB8jOyJzd_tnj0NaHncNL-boVqm2CznPuY",
+            authDomain: "studentdatabase2-9702e.firebaseapp.com",
+            projectId: "studentdatabase2-9702e",
+            storageBucket: "studentdatabase2-9702e.firebasestorage.app",
+            messagingSenderId: "56303568405",
+            appId: "1:56303568405:web:4b49fc5566a42b622a701c"
+        // Paste your own configuration information here
+        };
+        // Connect to Firebase
+        firebase.initializeApp(firebaseConfig);
+        // Connect to Firestore
+        const db = firebase.firestore();
+    </script>
+    <script>
+        const getName = document.getElementById("name");
+        const getGrade = document.getElementById("grade");
+        const pushBtn = document.getElementById("push");
+        const getBtn = document.getElementById("get");
+        console.log("Saved name: ", getName)
+        console.log("Saved grade: ", getGrade)
+        push.addEventListener('click', async function(event) {
+            try {
+                const docRef = await db.collection('students').add({
+                    name: name.value, // assuming you declared name and have user name input inside it
+                    grade: grade.value, //assuming you declared grade and have grade retrived by user inside it
+                    pass: grade.value > 50 ? 'pass' : 'fail'
+                });
+                alert('Your data saved successfully');
+            } catch (error) {
+                console.error("Firebase error:", error);
+                alert("Could not save your data.");
+            }
+        });
+    </script>
+</body>
+</head>
+</html>
