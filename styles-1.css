@@ -1,0 +1,149 @@
+body {
+    margin: 0;
+    padding: 0;
+    color: #ffffff;
+    background:
+        linear-gradient(180deg, #050505, #8b1515, #050505);
+}
+
+header {
+    background-color: rgb(0, 0, 0);
+    text-align: baseline;
+    padding: 20px;
+}
+
+.header-title {
+    display: flex;
+    justify-content: baseline;
+    align-items: baseline;
+    gap: 10px;
+}
+
+.header-title img {
+    width: 48px;
+    height: auto;
+    margin: 0;
+}
+
+.header-title h1 {
+    margin: 0;
+}
+
+.header-title {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+}
+
+section h2::before,
+section h2::after {
+    content: "";
+    width: 30px;
+    height: 35px;
+    background-image: url("https://zephyrassets.carrd.co/assets/images/image18.gif?v=bb49696c");
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: baseline;
+}
+
+.header-divider {
+    height: 50px;
+    background-image: url("https://zephyrassets.carrd.co/assets/images/image19.gif?v=0ddf60e4");
+    background-repeat: repeat-x;
+    background-position: center;
+    background-size: contain;
+}
+
+main {
+    padding: 40px;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.content-box,
+.hero {
+    background-color: rgb(0, 0, 0);
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.hero {
+    position: relative;
+}
+
+footer {
+    position: relative;
+    text-align: center;
+    background: #222222;
+    padding: 15px;
+}
+
+body {
+    color: #e8e8e8;
+    font-family: 'Cinzel', serif;
+}
+
+.case-card {
+    background: #111;
+    border: 1px solid #555;
+    border-radius: 8px;
+    padding: 15px;
+    margin: 12px 0;
+    box-shadow: 0 0 10px rgba(255, 255, 255, .1);
+}
+
+.content-box,
+.hero {
+    background: rgba(0, 0, 0, .8);
+    border: 2px solid #6d6d6d;
+    border-radius: 10px;
+}
+
+@media(max-width:768px) {
+    body {
+        font-size: .95rem;
+    }
+
+    main {
+        padding: 20px;
+    }
+
+    section {
+        margin: 15px;
+    }
+}
+
+.case-card {
+    background: #111;
+    border: 1px solid #666;
+    border-radius: 8px;
+    padding: 15px;
+    margin: 15px 0;
+}
+
+select,
+input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    margin-bottom: 10px;
+    background: #1b1b1b;
+    color: white;
+    border: 1px solid #555;
+    border-radius: 5px;
+}
+
+button {
+    background: #333;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+
+    background: #555;
+}

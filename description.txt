@@ -1,0 +1,3 @@
+Paranormal Investigation Log is a web app that allows users to document and filter investigations. Users can create reports containing information such as location, date, ghost type, threat level, evidence collected, description, investigator name, and case status.
+
+The application is intended for ghost hunters, horror enthusiasts, curious tourists, and even...Scooby Doo. Users can create new investigation reports, view stored reports from Firebase, search and filter investigations, and view activity statistics through the dashboard.

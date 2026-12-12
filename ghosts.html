@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paranormal Investigation Log</title>
+    <link rel="stylesheet" href="styles-1.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <header>
+        <div class="header-title">
+            <img src="https://zephyrassets.carrd.co/assets/images/image12.gif?v=5a7c6c5a" alt="ghost">
+
+            <h1>Ghost Investigation Log</h1>
+
+            <img src="https://zephyrassets.carrd.co/assets/images/image12.gif?v=5a7c6c5a" alt="ghost">
+        </div>
+        <div class="header-divider"></div>
+    </header>
+    <main>
+        <!-- dashboard -->
+        <!-- Inside <section class="hero"> -->
+        <section class="hero">
+            <h2>Ghost Investigation Dashboard</h2>
+            <p>Welcome to the Ghost Investigation Log...</p>
+            <section class="content-box">
+
+                <h2>Activity Summary Dashboard</h2>
+
+                <p>Total Investigations:
+                    <span id="totalCases">0</span>
+                </p>
+
+                <p>Open Cases:
+                    <span id="openCases">0</span>
+                </p>
+
+                <p>Closed Cases:
+                    <span id="closedCases">0</span>
+                </p>
+
+                <p>Average Threat Level:
+                    <span id="avgThreat">0</span>
+                </p>
+
+            </section>
+
+            <section class="content-box">
+
+                <h2>Search & Filter</h2>
+
+                <input type="text" id="searchLocation" placeholder="Search Location">
+
+                <br><br>
+
+                <select id="filterType">
+
+                    <option value="all">All Ghost Types</option>
+                    <option value="Ghost">Ghost</option>
+                    <option value="Banshee">Banshee</option>
+                    <option value="Jinn">Jinn</option>
+                    <option value="Spirit">Spirit</option>
+                    <option value="Poltergeist">Poltergeist</option>
+                    <option value="Demon">Demon</option>
+                    <option value="Actually just a guy">
+                        Actually just a guy
+                    </option>
+                    <option value="Unknown">Unknown</option>
+
+                </select>
+
+                <select id="filterThreat">
+
+                    <option value="all">All Threat Levels</option>
+                    <option value="1">Low</option>
+                    <option value="2">Moderate</option>
+                    <option value="3">High</option>
+
+                </select>
+
+                <select id="filterStatus">
+
+                    <option value="all">All Statuses</option>
+                    <option value="Open">Open</option>
+                    <option value="Under Investigation">
+                        Under Investigation
+                    </option>
+                    <option value="Closed">Closed</option>
+
+                </select>
+
+                <button id="applyFilters">
+                    Apply Filters
+                </button>
+
+            </section>
+            <!-- Live cases -->
+            <div id="activity-log"></div>
+        </section>
+        <!-- form -->
+        <section class="content-box">
+            <h2>Case Entry</h2>
+            <label for="name">Name: </label>
+            <input type="text" id="name">
+            <br><br>
+            <label for="location">Location: </label>
+            <input type="text" id="location">
+            <br><br>
+            <label for="date">Date: </label>
+            <input type="text" id="date">
+            <br><br>
+            <label for="ghostType">Type of Ghost: </label>
+            <select id="ghostType">
+                <option>Ghost</option>
+                <option>Banshee</option>
+                <option>Jinn</option>
+                <option>Spirit</option>
+                <option>Poltergeist</option>
+                <option>Demon</option>
+                <option>Actually just a guy</option>
+                <option>Unknown</option>
+            </select>
+            <br><br>
+            <label for="threat">Threat Level (1-3): </label>
+            <select id="threat">
+                <option value="1">Low</option>
+                <option value="2">Moderate</option>
+                <option value="3">High</option>
+            </select>
+            <br><br>
+            <label for="evidence">Evidence: </label>
+            <select id="evidence">
+                <option>Spirit Box Audio</option>
+                <option>Fingerprint</option>
+                <option>Spirit Orb</option>
+                <option>EMF Level 5</option>
+                <option>Book Writing</option>
+                <option>Freezing Temperatures</option>
+            </select>
+            <br><br>
+            <label for="desc">Description: </label>
+            <input type="text" id="desc">
+            <br><br>
+            <label for="status">Case Status: </label>
+            <select id="status">
+                <option>Open</option>
+                <option>Under Investigation</option>
+                <option>Closed</option>
+            </select>
+            <br><br>
+
+            <button type="button" id="push">Submit</button>
+            <button type="button" id="get">Show all cases</button>
+            </section>
+
+    </main>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyD0b8-HZgYqlCl_CTUwUlg9nuQNlXJZMdM",
+            authDomain: "paranormallog.firebaseapp.com",
+            projectId: "paranormallog",
+            storageBucket: "paranormallog.firebasestorage.app",
+            messagingSenderId: "794375210544",
+            appId: "1:794375210544:web:4e568859458b440a628ff5"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        async function deleteCase(id) {
+            try {
+                await db
+                    .collection("cases")
+                    .doc(id)
+                    .delete();
+            }
+            catch (error) {
+                console.error(error);
+            }
+        }
+        let currentEditId = null;
+        let currentSnapshot = null;
+        const nameInput = document.getElementById("name");
+        const locationInput = document.getElementById("location");
+        const dateInput = document.getElementById("date");
+        const ghostTypeInput = document.getElementById("ghostType");
+        const threatInput = document.getElementById("threat");
+        const evidenceInput = document.getElementById("evidence");
+        const descInput = document.getElementById("desc");
+        const statusInput = document.getElementById("status");
+
+        const pushBtn = document.getElementById("push");
+        const getBtn = document.getElementById("get");
+        const activityLog = document.getElementById("activity-log");
+
+        function validateForm() {
+            if (!nameInput.value.trim()) {
+                alert("Please enter an investigator name.");
+                return false;
+            }
+
+            if (!locationInput.value.trim()) {
+                alert("Please enter a location.");
+                return false;
+            }
+
+            if (!dateInput.value.trim()) {
+                alert("Please enter a date");
+                return false;
+            }
+
+            if (!descInput.value.trim()) {
+                alert("Please enter description");
+                return false;
+            }
+
+            return true;
+        }
+
+        // 1. SUBMIT BUTTON: Push form data to Firestore
+        pushBtn.addEventListener("click", async () => {
+        if (!validateForm()) {
+            return;
+        }
+        const caseData = {
+            name: nameInput.value,
+            location: locationInput.value,
+            date: dateInput.value,
+            ghostType: ghostTypeInput.value,
+            threat: Number(threatInput.value),
+            evidence: evidenceInput.value,
+            desc: descInput.value,
+            status: statusInput.value
+        };
+        try {
+            if (currentEditId) {
+                await db
+                    .collection("cases")
+                    .doc(currentEditId)
+                    .update(caseData);
+
+                alert("Case updated!");
+                currentEditId = null;
+                pushBtn.textContent = "Submit";
+            } else {
+                await db.collection("cases").add({
+                    ...caseData,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                alert("Case logged!");
+            }
+            nameInput.value = "";
+            locationInput.value = "";
+            dateInput.value = "";
+            descInput.value = "";
+            ghostTypeInput.selectedIndex = 0;
+            threatInput.selectedIndex = 0;
+            evidenceInput.selectedIndex = 0;
+            statusInput.selectedIndex = 0;
+        } catch (error) {
+            console.error(error);
+        }
+    }); // YO
+        async function editCase(id) {
+
+        try {
+
+            const doc = await db
+                .collection("cases")
+                .doc(id)
+                .get();
+
+            const data = doc.data();
+
+            nameInput.value = data.name;
+            locationInput.value = data.location;
+            dateInput.value = data.date;
+            ghostTypeInput.value = data.ghostType;
+            threatInput.value = data.threat;
+            evidenceInput.value = data.evidence;
+            descInput.value = data.desc;
+            statusInput.value = data.status;
+
+            currentEditId = id;
+
+            pushBtn.textContent = "Save Changes";
+
+        } catch (error) {
+
+            console.error("Error loading case:", error);
+
+        }
+    }
+
+        function renderCases(snapshot) {
+            activityLog.innerHTML = "";
+            const searchLocation =
+                document
+                    .getElementById("searchLocation")
+                    .value
+                    .toLowerCase();
+            const typeFilter =
+                document
+                    .getElementById("filterType")
+                    .value;
+            const threatFilter =
+                document
+                    .getElementById("filterThreat")
+                    .value;
+            const statusFilter =
+                document
+                    .getElementById("filterStatus")
+                    .value;
+            let totalCases = snapshot.size;
+            let openCases = 0;
+            let closedCases = 0;
+            let threatSum = 0;
+
+            snapshot.forEach((doc) => {
+                const data = doc.data();
+                if (
+                    searchLocation &&
+                    !data.location
+                        .toLowerCase()
+                        .includes(searchLocation)
+                ) {
+                    return;
+                }
+                if (
+                    typeFilter !== "all" &&
+                    data.ghostType !== typeFilter
+                ) {
+                    return;
+                }
+                if (
+                    threatFilter !== "all" &&
+                    String(data.threat) !== threatFilter
+                ) {
+                    return;
+                }
+                if (
+                    statusFilter !== "all" &&
+                    data.status !== statusFilter
+                ) {
+                    return;
+                }
+                if (data.status === "Open") {
+                    openCases++;
+                }
+                if (data.status === "Closed") {
+                    closedCases++;
+                }
+                threatSum += Number(data.threat);
+                const card =
+                    document.createElement("div");
+                card.className = "case-card";
+                card.innerHTML = `
+
+        <h3>
+        ${data.ghostType}
+        </h3>
+
+        <p>
+        <strong>ID:</strong>
+        ${doc.id}
+        </p>
+
+        <p>
+        <strong>Location:</strong>
+        ${data.location}
+        </p>
+
+        <p>
+        <strong>Date:</strong>
+        ${data.date}
+        </p>
+
+        <p>
+        <strong>Threat:</strong>
+        ${data.threat}
+        </p>
+
+        <p>
+        <strong>Evidence:</strong>
+        ${data.evidence}
+        </p>
+
+        <p>
+        <strong>Description:</strong>
+        ${data.desc}
+        </p>
+
+        <p>
+        <strong>Status:</strong>
+        ${data.status}
+        </p>
+
+        <button
+            onclick="deleteCase('${doc.id}')">
+            Delete Report
+        </button>
+        <button
+            onclick="editCase('${doc.id}')">
+            Edit Report
+        </button>
+
+        <hr>
+        `;
+                activityLog.appendChild(card);
+            });
+            document
+                .getElementById("totalCases")
+                .textContent = totalCases;
+            document
+                .getElementById("openCases")
+                .textContent = openCases;
+            document
+                .getElementById("closedCases")
+                .textContent = closedCases;
+            document
+                .getElementById("avgThreat")
+                .textContent =
+                totalCases
+                    ? (threatSum / totalCases).toFixed(1)
+                    : 0;
+        }
+        let unsubscribe = null;
+
+        getBtn.addEventListener("click", () => {
+            // prevent duplicate listeners
+            if (unsubscribe) return;
+
+            unsubscribe = db.collection("cases")
+                .orderBy("createdAt", "desc")
+               .onSnapshot((snapshot) => {
+                    currentSnapshot = snapshot;
+                    renderCases(snapshot);
+                })
+                }, (error) => {
+                    console.error("Error fetching cases:", error);
+                });
+            document
+                .getElementById("applyFilters")
+                .addEventListener("click", () => {
+                    if (currentSnapshot) {
+                        renderCases(currentSnapshot);
+                    }
+                });
+        getBtn.click();
+    </script>
+    <!--credit-->
+    <footer>
+        <p>&copy; 2026 Zoey Altman. All Rights Reserved.</p>
+    </footer>
+</body>
+
+</html>
